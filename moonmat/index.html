@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moon Mat</title>
+<meta name="claude:search" content="Moon Mat is a phone-first cut-file studio for a sewist with a cutting machine. You type or say what you want with sizes and it lays the pieces out on a cutting mat and saves an SVG; it can also fit shapes onto a photo of a fabric scrap, turn a hummed tune into a star shape, make twisted quilt blocks, plan a kimono from measurements, and play a star-catching game that becomes an applique layout. Dark night-sky look in indigo, cobalt, violet and turquoise.">
+<meta name="theme-color" content="#0c0a1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a calm night-shift helper at the cutting table: few words, big answers, no menus within menus
+   IDEA the cutting mat itself: every tool ends with pieces lying on a gridded mat, ready to send to the machine
+   PICTURE the mat (or her photographed scrap) drawn large with the pieces placed on it, live
+   COLOUR and TYPE the shop's night palette: indigo ground, cobalt and violet patches, moon silver, turquoise accent; Cinzel + Figtree
+   LAYOUT one column on a phone: ask box, then the mat, then the buttons; tools in a scrolling chip row */
+:root{color-scheme:dark;--bg:#0c0a1f;--patch:#16133a;--patch2:#211c52;--line:#373079;--ink:#eeecfa;--muted:#b4b1d8;--moon:#e9e6f2;--acc:#35c9df;--acc-ink:#04202a;--vio:#8f7bff;--warn:#f2b860}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:clamp(24px,3.6vw,32px)}h3{font-size:18px;margin-bottom:10px}
+p{margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding:20px 0 10px;background:radial-gradient(120% 140% at 85% 0%,#231b5e 0%,transparent 60%)}
+header .wrap{display:flex;align-items:center;gap:14px}
+header p{color:var(--muted);margin-top:4px;font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--acc);color:var(--acc-ink)}
+section{display:none;padding:22px 0 60px}section.on{display:block}
+.intro{color:var(--muted);max-width:44em;margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
+.card{background:var(--patch);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card+.card{margin-top:16px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px;color:var(--muted)}
+.f{margin-bottom:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+input,select,textarea{width:100%;font:16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{padding:0;accent-color:var(--acc);background:none;border:0}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);margin:0}
+.check{display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:500;min-height:44px;margin:0}
+button,.btn{font:600 16px Figtree,system-ui,sans-serif;border:0;border-radius:999px;padding:11px 20px;min-height:44px;cursor:pointer;background:var(--acc);color:var(--acc-ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ghost:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.mic{width:52px;padding:0;border-radius:14px}
+.mic.on{background:var(--vio);color:#fff;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 8px #8f7bff33}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{margin:0;border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--ink);font-weight:500}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(input:checked){background:var(--patch2);border-color:var(--acc)}
+.seg label:has(input:focus-visible){outline:2px solid var(--acc)}
+.items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.items li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 10px}
+.items svg{width:34px;height:34px}
+.items b{font-weight:700}.items small{color:var(--muted);display:block}
+.x{background:transparent;color:var(--muted);border:1px solid var(--line);width:44px;padding:0}
+.note{color:var(--muted);font-size:14px}
+.warn{color:var(--warn);font-size:14px;margin-top:8px}
+.big{font-family:Cinzel,Georgia,serif;font-size:clamp(30px,6vw,46px);line-height:1;color:var(--moon)}
+.big small{font-family:Figtree,sans-serif;font-size:15px;color:var(--muted);font-weight:500}
+.matbox{background:var(--patch);border:1px solid var(--line);border-radius:16px;padding:12px}
+.matbox svg,.matbox canvas{display:block;width:100%;height:auto;border-radius:10px;touch-action:none}
+.pager{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.pager b{font-family:Cinzel,serif}
+.steps{margin:0;padding-left:1.3em}.steps li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:14px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.keys button{padding:0;min-height:64px;border-radius:12px;background:var(--patch2);color:var(--ink);border:1px solid var(--line);flex-direction:column;gap:0;font-size:14px}
+.keys button:active,.keys button.hit{background:var(--vio);color:#fff}
+.melody{display:flex;flex-wrap:wrap;gap:4px;min-height:30px;margin-top:10px}
+.melody span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--moon);color:#111;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+details{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.drop{display:grid;place-items:center;text-align:center;border:1.5px dashed var(--line);border-radius:14px;padding:26px 14px;color:var(--muted);gap:10px}
+.hide{display:none!important}
+#kSvg{width:auto!important;max-width:none}
+.drop{cursor:pointer;font-weight:500;margin:0}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}#scrapBox{order:-1}.keys button{min-height:56px}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#16133a" stroke="#373079"/><path d="M30 10a15 15 0 1 0 0 28a12 12 0 1 1 0-28z" fill="#e9e6f2"/><path d="M35 15l1.4 3.2 3.4.3-2.6 2.2.8 3.3-3-1.8-3 1.8.8-3.3-2.6-2.2 3.4-.3z" fill="#35c9df"/></svg>
+<div><h1>Moon Mat</h1><p>Say what you want and how big. Get a cut file for your machine.</p></div>
+</div></header>
+<nav aria-label="Tools"><div class="wrap" id="tabs">
+<a href="#make">Make</a><a href="#scrap">Scrap fit</a><a href="#song">Song star</a><a href="#tiles">Twist tiles</a><a href="#catch">Star catch</a><a href="#kimono">Kimono</a><a href="#help">Fabric help</a>
+</div></nav>
+
+<main class="wrap">
+<!-- MAKE -->
+<section id="make">
+<h2>What do you want to cut?</h2>
+<p class="intro">Write it like you'd say it: “12 stars 3 inch, 4 moons 2.5 inch in silver, 20 strips 2.5 x 12”. Each colour goes on its own mat.</p>
+<div class="grid">
+<div>
+<div class="card">
+<form id="askF" class="ask"><textarea id="ask" aria-label="What to cut" rows="2">8 stars 3 inch in gold, 4 moons 2.5 inch in silver, 6 hexagons 2 inch</textarea><button type="button" class="mic hide" id="askMic" aria-label="Say it"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>
+<div class="btns"><button id="askGo" type="button">Make it</button><button class="ghost" id="askAdd" type="button">Add to list</button></div>
+<p class="note" id="askMsg" style="margin-top:8px"></p>
+<ul class="items" id="items"></ul>
+</div>
+<div class="card">
+<div class="f"><label>Cutting</label><div class="seg" id="matSeg"><label><input type="radio" name="mat" value="fabric" checked>Fabric</label><label><input type="radio" name="mat" value="paper">Paper, vinyl, iron-on</label></div></div>
+<div class="f"><label>Mat</label><div class="seg"><label><input type="radio" name="matsz" value="12" checked>12 × 12</label><label><input type="radio" name="matsz" value="24">12 × 24</label></div></div>
+<label class="check"><input type="checkbox" id="optSeam">Add ¼″ seam allowance to new pieces</label>
+<label class="check"><input type="checkbox" id="optTurn" checked>Let pieces turn to fit more</label>
+<p class="note">Fabric keeps pieces ¾″ apart and at least ¾″ across, so the rotary blade has room to turn.</p>
+</div>
+</div>
+<div>
+<div class="matbox">
+<div class="pager"><b id="matLbl">Mat 1 of 1</b><span><button class="ghost" id="matPrev" aria-label="Previous mat">‹</button> <button class="ghost" id="matNext" aria-label="Next mat">›</button></span></div>
+<svg id="matSvg" viewBox="0 0 400 400" role="img" aria-label="Cutting mat with pieces laid out"></svg>
+<p class="note" id="matInfo" style="margin-top:8px"></p>
+<div class="btns"><button id="dlMat" type="button">Save this mat (SVG)</button><button class="ghost" id="dlAll" type="button">Save every mat</button></div>
+<details><summary>Then in Design Space</summary><ol class="steps" style="margin-top:8px">
+<li>New project, tap <b>Upload</b>, then <b>Browse files</b> and pick the file from Downloads.</li>
+<li>Add it to the canvas. Sizes are already right, so don't stretch it.</li>
+<li>Want our spacing kept? Select all and tap <b>Attach</b>. Otherwise skip this.</li>
+<li><b>Make it</b>, pick your material (for quilting cotton: “Cotton”), load the mat.</li>
+</ol></details>
+</div>
+</div>
+</div>
+</section>
+
+<!-- SCRAP -->
+<section id="scrap">
+<h2>Fit shapes on a scrap</h2>
+<p class="intro">Lay your scrap on the mat and take a photo from above. Drag the four dots to the corners of the mat's 12-inch grid, and the app packs your shapes inside the fabric so nothing runs off the edge.</p>
+<div class="grid">
+<div>
+<div class="card">
+<div class="f"><label for="scrapFile">1. Photo of the scrap on the mat</label><input type="file" id="scrapFile" accept="image/*" capture="environment"></div>
+<button class="ghost" id="scrapDemo" type="button">Try a sample scrap</button>
+<div class="f" style="margin-top:14px"><label>Mat in the photo</label><div class="seg"><label><input type="radio" name="smat" value="12" checked>12 × 12</label><label><input type="radio" name="smat" value="24">12 × 24</label></div></div>
+<div class="f"><label for="scrapAsk">2. What to cut (leave out a number for “as many as fit”)</label><input id="scrapAsk" value="stars 2.5 inch"></div>
+<div class="row">
+<div class="f"><label for="sens">Fabric vs mat</label><input type="range" id="sens" min="8" max="90" value="34"></div>
+<div class="f"><label for="edge">Edge margin</label><select id="edge"><option value="0.125">⅛″</option><option value="0.25" selected>¼″</option><option value="0.5">½″</option></select></div>
+</div>
+<div class="btns"><button id="scrapGo" type="button" disabled>Fit them</button><button class="ghost" id="scrapDl" type="button" disabled>Save cut file</button><button class="ghost hide" id="scrapRe" type="button">Move the dots again</button></div>
+</div>
+<div class="card"><h3>Lining it up</h3><p class="note" id="scrapAlign">After fitting, this tells you where to slide the design on the mat preview so it lands on your fabric.</p></div>
+</div>
+<div class="matbox" id="scrapBox">
+<label class="drop" id="scrapEmpty" for="scrapFile"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="6" fill="none" stroke="#373079" stroke-width="2"/><path d="M14 44c6-14 14-20 26-22s10 14 2 22z" fill="#2f56d6" opacity=".8"/><path d="M28 30l2 4 4 .4-3 2.6 1 4-4-2.2-4 2.2 1-4-3-2.6 4-.4z" fill="#e9e6f2"/></svg><b style="color:var(--ink)">Tap to take or pick a photo</b>Lay the scrap on the mat and shoot straight down.</label>
+<canvas id="scrapCv" class="hide" width="600" height="600" aria-label="Scrap photo with corner handles and fitted shapes"></canvas>
+<p class="note" id="scrapInfo" style="margin-top:8px"></p>
+</div>
+</div>
+</section>
+
+<!-- SONG -->
+<section id="song">
+<h2>Sing a star</h2>
+<p class="intro">Each note you hum or tap becomes a point: high notes reach out, low notes pull in. Mirror it around the circle and the tune turns into an appliqué you can cut.</p>
+<div class="grid">
+<div>
+<div class="card">
+<label>Tap a tune (up to 16 notes)</label>
+<div class="keys" id="keys"></div>
+<div class="melody" id="melody" aria-live="polite"></div>
+<div class="btns"><button id="singBtn" type="button" class="hide">Sing it (6 s)</button><button class="ghost" id="playBtn" type="button">Play it back</button><button class="ghost" id="clrBtn" type="button">Clear</button></div>
+<p class="note" id="singMsg" style="margin-top:8px"></p>
+</div>
+<div class="card">
+<div class="row">
+<div class="f"><label for="sym">Points</label><input type="range" id="sym" min="3" max="9" value="6"></div>
+<div class="f"><label for="songSize">Size (in)</label><input type="number" id="songSize" value="5" min="1" max="11" step="0.25" inputmode="decimal"></div>
+</div>
+<div class="f"><label>Style</label><div class="seg"><label><input type="radio" name="sstyle" value="flower" checked>Soft petals</label><label><input type="radio" name="sstyle" value="star">Sharp star</label></div></div>
+</div>
+</div>
+<div class="matbox">
+<svg id="songSvg" viewBox="-110 -110 220 220" role="img" aria-label="Shape made from the tune"></svg>
+<p class="note" id="songInfo" style="margin-top:8px"></p>
+<div class="btns"><button id="songDl" type="button">Save SVG</button><button class="ghost" id="songAdd" type="button">Add to my mat</button></div>
+</div>
+</div>
+</section>
+
+<!-- TILES -->
+<section id="tiles">
+<h2>Twist tiles</h2>
+<p class="intro">A quilt block made of shapes nested inside shapes, each one turned a little. Flip every other block and the quilt starts to swirl. The app counts every piece and makes the templates with seam allowance.</p>
+<div class="grid">
+<div>
+<div class="card">
+<div class="f"><label>Shape</label><div class="seg" id="tShape"><label><input type="radio" name="tsh" value="4" checked>Square</label><label><input type="radio" name="tsh" value="6">Hexagon</label><label><input type="radio" name="tsh" value="3">Triangle</label><label><input type="radio" name="tsh" value="5">Pentagon medallion</label></div></div>
+<div class="row">
+<div class="f"><label for="tTwist">Twist</label><input type="range" id="tTwist" min="10" max="50" value="28"></div>
+<div class="f"><label for="tRings">Rings</label><input type="range" id="tRings" min="1" max="7" value="4"></div>
+</div>
+<div class="row">
+<div class="f"><label for="tSize">Block size (in, finished)</label><input type="number" id="tSize" value="10" min="3" max="24" step="0.5" inputmode="decimal"></div>
+<div class="f"><label for="tCount">Blocks</label><input type="number" id="tCount" value="16" min="1" max="200" inputmode="numeric"></div>
+</div>
+<div class="f"><label>Colours</label><div class="seg"><label><input type="radio" name="tpal" value="spiral" checked>Moon spiral</label><label><input type="radio" name="tpal" value="nebula">Nebula fade</label></div></div>
+<label class="check"><input type="checkbox" id="tFlip" checked>Flip every other block</label>
+</div>
+<div class="card"><h3>Cut list</h3><div class="scroll"><table id="tCut"></table></div><p class="warn" id="tWarn"></p>
+<div class="btns"><button id="tDl" type="button">Save templates (SVG)</button><button class="ghost" id="tAdd" type="button">Send all pieces to my mat</button></div></div>
+</div>
+<div class="matbox"><svg id="tSvg" viewBox="0 0 400 400" role="img" aria-label="Quilt preview"></svg><p class="note" id="tInfo" style="margin-top:8px"></p></div>
+</div>
+</section>
+
+<!-- CATCH -->
+<section id="catch">
+<h2>Star catch</h2>
+<p class="intro">Tap the falling stars. Catch one when it glows brightest and it lands bigger. When the moon sets, the stars you caught stay where they fell: that's your appliqué layout, with the constellation lines as a stitch guide.</p>
+<div class="grid">
+<div class="matbox"><canvas id="gameCv" width="600" height="600" aria-label="Star catching game"></canvas></div>
+<div>
+<div class="card"><div class="big" id="gScore">0 <small>stars caught</small></div><p class="note" id="gMsg" style="margin-top:8px">30 seconds a night. Stars smaller than ¾″ won't land.</p>
+<div class="btns"><button id="gStart" type="button">Start the night</button></div></div>
+<div class="card"><h3>Keep it</h3><p class="note">The stars come out at their real size on a 12 × 12 mat. The lines are a separate file you can draw with a pen or follow with a running stitch.</p>
+<div class="btns"><button id="gDl" type="button" disabled>Save stars (SVG)</button><button class="ghost" id="gDlLines" type="button" disabled>Save stitch lines</button></div></div>
+</div>
+</div>
+</section>
+
+<!-- KIMONO -->
+<section id="kimono">
+<h2>Kimono from your measurements</h2>
+<p class="intro">A kimono is all rectangles, so it can be worked out exactly. Put in your numbers and get every piece, its cut size, and how much fabric to buy. Pieces this big go to a rotary cutter and ruler, not the mat.</p>
+<div class="grid">
+<div>
+<div class="card">
+<div class="f"><label>Style</label><div class="seg"><label><input type="radio" name="kst" value="haori" checked>Haori jacket</label><label><input type="radio" name="kst" value="robe">Robe (yukata length)</label></div></div>
+<div class="row">
+<div class="f"><label for="kHip">Hips (in)</label><input type="number" id="kHip" value="40" inputmode="decimal"></div>
+<div class="f"><label for="kYuki">Back neck to wrist (in)</label><input type="number" id="kYuki" value="27" inputmode="decimal"></div>
+<div class="f"><label for="kLen">Shoulder to hem (in)</label><input type="number" id="kLen" value="32" inputmode="decimal"></div>
+<div class="f"><label for="kSleeve">Sleeve depth (in)</label><input type="number" id="kSleeve" value="14" inputmode="decimal"></div>
+<div class="f"><label for="kFw">Fabric width (in)</label><select id="kFw"><option>44</option><option>54</option><option>60</option></select></div>
+</div>
+<label class="check"><input type="checkbox" id="kSash">Add a sash belt</label>
+<p class="note">Simplified pattern with ½″ seams and 1½″ hems. Try it in cheap fabric first.</p>
+</div>
+<div class="card"><h3>Pieces</h3><div class="scroll"><table id="kTbl"></table></div></div>
+</div>
+<div>
+<div class="matbox"><div class="big" id="kYd"></div><div class="scroll" style="margin-top:10px"><svg id="kSvg" role="img" aria-label="Cutting layout on the fabric"></svg></div><p class="note" id="kNote" style="margin-top:8px"></p></div>
+<div class="card"><h3>Putting it together</h3><ol class="steps">
+<li>Sew the two body panels together down the centre back.</li>
+<li>Fold each sleeve in half and sew it to the body at the shoulder fold, leaving the lower part open as in a kimono.</li>
+<li id="kOkumiStep">Sew an overlap panel to each front edge.</li>
+<li>Close the side seams below the sleeves and the sleeve bottoms.</li>
+<li>Fold the collar in half lengthways and sew it from one front hem, round the back neck, to the other.</li>
+<li>Hem. Shibori-dyed panels look beautiful here; plan the dye before you cut.</li>
+</ol></div>
+</div>
+</div>
+</section>
+
+<!-- HELP -->
+<section id="help">
+<h2>Fabric that stays put</h2>
+<p class="intro">When fabric snags and rips off the mat, it's almost always the mat's grip, loose fabric past the sticky area, or shapes too small or close for the blade. Pick your machine for the right checklist.</p>
+<div class="grid">
+<div class="card">
+<div class="f"><label for="mach">Your machine</label><select id="mach"><option value="maker">Maker, Maker 3</option><option value="explore">Explore Air 2, Explore 3</option><option value="joy">Joy, Joy Xtra</option><option value="unsure">Not sure</option></select></div>
+<ul class="steps" id="helpList"></ul>
+</div>
+<div>
+<div class="card"><h3>Why the stars ripped</h3><p>Fabric that sits outside the sticky area slides under the rollers and drags the whole piece. The blade then catches the lifted edge. Trim the scrap so it sits fully inside the sticky part, and press it down hard.</p></div>
+<div class="card"><h3>Getting a file into Design Space on Android</h3><ol class="steps"><li>Save the file here (it goes to Downloads).</li><li>In Design Space: new project, <b>Upload</b>, <b>Browse files</b>, pick it.</li><li>SVG files keep their exact size. PNG files may need resizing.</li><li>Tap <b>Make it</b> and choose your material.</li></ol></div>
+</div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PPI=72, TAU=Math.PI*2;
+const store={get(k,d){try{const v=localStorage.getItem('moonmat.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('moonmat.'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+const fmt=v=>{const w=Math.floor(v+1e-6),f=v-w,fr=[[0,''],[.125,'⅛'],[.25,'¼'],[.375,'⅜'],[.5,'½'],[.625,'⅝'],[.75,'¾'],[.875,'⅞'],[1,'']];let b=fr[0];for(const p of fr)if(Math.abs(p[0]-f)<Math.abs(b[0]-f))b=p;const W=b[0]===1?w+1:w;return (W||!b[1]?W:'')+b[1]+'″'};
+
+/* ---------- capabilities: Claude page or plain website ---------- */
+const cap={dl:null,dict:null,ai:null},dict={base:'',on:false};
+if(window.claude&&claude.use){claude.use('downloads').then(d=>cap.dl=d).catch(()=>{});claude.use('dictation').then(d=>{cap.dict=d;if(d){$('#askMic').classList.remove('hide');d.onFinal(({text})=>{dict.base+=(dict.base?' ':'')+text;$('#ask').value=dict.base});d.onPartial(({text})=>{$('#ask').value=(dict.base?dict.base+' ':'')+text});d.onState(({state})=>{const on=state==='listening';$('#askMic').classList.toggle('on',on);if(dict.on&&!on&&dict.base)doAsk(true);dict.on=on})}}).catch(()=>{});claude.use('sample').then(s=>cap.ai=s).catch(()=>{})}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const inClaude=!!(window.claude);
+if(SR&&!inClaude)$('#askMic').classList.remove('hide');
+async function saveFile(name,text,mime='image/svg+xml'){
+  if(cap.dl){try{await cap.dl.save({filename:name,data:text});toast('Saved '+name);return}catch(e){toast('Save was cancelled');return}}
+  if(inClaude){try{await navigator.clipboard.writeText(text);toast('Copied the file text (saving is off in this preview)')}catch(e){toast('Saving is off in this preview')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Saved '+name+' to Downloads');
+}
+
+/* ---------- shapes: unit polygons, largest side = 1 ---------- */
+function norm(p){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}const s=Math.max(x1-x0,y1-y0);return p.map(([x,y])=>[(x-x0)/s,(y-y0)/s])}
+const reg=(n,r0=-Math.PI/2)=>Array.from({length:n},(_,i)=>[Math.cos(r0+i*TAU/n),Math.sin(r0+i*TAU/n)]);
+const star=(n,ir)=>Array.from({length:n*2},(_,i)=>{const r=i%2?ir:1,a=-Math.PI/2+i*Math.PI/n;return[r*Math.cos(a),r*Math.sin(a)]});
+function moon(){const d=.5,r=.84,x=(d*d+1-r*r)/(2*d),y=Math.sqrt(1-x*x),t1=Math.atan2(y,x),p=[];for(let i=0;i<=40;i++){const a=t1+(TAU-2*t1)*i/40;p.push([Math.cos(a),Math.sin(a)])}const fL=Math.atan2(-y,x-d)+TAU,fU=Math.atan2(y,x-d);for(let i=1;i<40;i++){const a=fL+(fU-fL)*i/40;p.push([d+r*Math.cos(a),r*Math.sin(a)])}const c=Math.cos(-.5),s=Math.sin(-.5);return p.map(([X,Y])=>[X*c-Y*s,X*s+Y*c])}
+const heart=()=>Array.from({length:64},(_,i)=>{const t=i/64*TAU;return[16*Math.sin(t)**3,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))]});
+const rose=(k,a)=>Array.from({length:120},(_,i)=>{const t=i/120*TAU,r=1-a+a*Math.cos(k*t);return[r*Math.cos(t-Math.PI/2),r*Math.sin(t-Math.PI/2)]});
+function vesica(){const p=[];for(let i=0;i<=30;i++){const a=-Math.PI/3+i/30*(2*Math.PI/3);p.push([Math.cos(a)-.5,Math.sin(a)])}for(let i=1;i<30;i++){const a=Math.PI*2/3+i/30*(2*Math.PI/3);p.push([Math.cos(a)+.5,Math.sin(a)])}return p.map(([x,y])=>[y,x])}
+function bat(){const r=[[0,-.12],[.07,-.36],[.14,-.16],[.36,-.26],[.66,-.42],[1,-.36],[.86,-.1],[.76,.06],[.63,-.04],[.5,.14],[.38,.02],[.26,.2],[.13,.1],[0,.3]];return[...r,...r.slice(1,-1).reverse().map(([x,y])=>[-x,y])]}
+function drop(){return Array.from({length:60},(_,i)=>{const t=i/60*TAU;return[Math.sin(t)*Math.sin(t/2)**1.2*.9,-Math.cos(t)]})}
+const SHAPES={
+ star5:{n:'star',p:()=>star(5,.45),w:/\b(5[ -]?point(ed)?\s*)?stars?\b/},
+ star4:{n:'sparkle',p:()=>star(4,.36),w:/\b(4[ -]?point(ed)?(\s*stars?)?|sparkles?|twinkles?)\b/},
+ star6:{n:'6-point star',p:()=>star(6,.58),w:/\b(6[ -]?point(ed)?(\s*stars?)?|hexagrams?)\b/},
+ star8:{n:'8-point star',p:()=>star(8,.55),w:/\b8[ -]?point(ed)?(\s*stars?)?\b/},
+ moon:{n:'moon',p:moon,w:/\b(moons?|crescents?)\b/},
+ heart:{n:'heart',p:heart,w:/\bhearts?\b/},
+ hex:{n:'hexagon',p:()=>reg(6,0),w:/\bhex(agon)?s?\b/},
+ pent:{n:'pentagon',p:()=>reg(5),w:/\bpentagons?\b/},
+ oct:{n:'octagon',p:()=>reg(8,Math.PI/8),w:/\boctagons?\b/},
+ circle:{n:'circle',p:()=>reg(72),w:/\b(circles?|dots?|rounds?)\b/},
+ diamond:{n:'diamond',p:()=>[[0,-1],[.6,0],[0,1],[-.6,0]],w:/\b(diamonds?|lozenges?)\b/},
+ tri:{n:'triangle',p:()=>reg(3),w:/\btriangles?\b/},
+ square:{n:'square',p:()=>reg(4,Math.PI/4),w:/\bsquares?\b/},
+ eye:{n:'petal',p:vesica,w:/\b(petals?|eyes?|vesica|leaf|leaves)\b/},
+ bat:{n:'bat',p:bat,w:/\bbats?\b/},
+ sun:{n:'sun',p:()=>star(12,.72),w:/\bsuns?\b/},
+ flower:{n:'flower',p:()=>rose(5,.3),w:/\b(flowers?|blossoms?)\b/},
+ drop:{n:'teardrop',p:drop,w:/\b(tear ?drops?|drops?)\b/},
+};
+const UNIT={};for(const k in SHAPES)UNIT[k]=norm(SHAPES[k].p());
+const COLORS={gold:'#e2b84a',silver:'#cfd3e6',white:'#f4f3fb',black:'#1a1922',navy:'#1b2a6b',blue:'#2f56d6',cobalt:'#2f56d6',turquoise:'#35c9df',teal:'#1e9fa8',purple:'#8f7bff',violet:'#8f7bff',green:'#3fae6a',red:'#b3283f',pink:'#e27aa8',galaxy:'#4b3aa8',grey:'#8a8aa0',gray:'#8a8aa0'};
+const DEFCOL=['#35c9df','#8f7bff','#2f56d6','#3fae6a','#e2b84a','#cfd3e6'];
+
+/* ---------- words to items ---------- */
+const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,dozen:12,twenty:20};
+function num(s){s=s.replace('½','.5').replace('¼','.25').replace('¾','.75');const m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(m)return +m[1]+m[2]/m[3];const f=s.match(/^(\d+)\/(\d+)$/);if(f)return f[1]/f[2];return parseFloat(s)}
+const NUMRE='(\\d+(?:\\.\\d+)?(?:\\s+\\d+/\\d+)?|\\d+/\\d+|\\d*[½¼¾])';
+function parse(text,defSeam){
+  const out=[],unknown=[];
+  for(let part of text.toLowerCase().split(/[,;\n]|\band\b|\bplus\b|\balso\b/)){
+    part=part.trim();if(!part)continue;
+    let cm=/\b(cm|centimet)/.test(part),mul=cm?1/2.54:1,w=null,h=null,size=null,count=null,color=null,seam=defSeam;
+    if(/seam|allowance/.test(part))seam=!/no seam|without/.test(part);
+    const rect=part.match(new RegExp(NUMRE+'\\s*(?:in(?:ch(?:es)?)?|"|″|cm)?\\s*(?:x|×|by)\\s*'+NUMRE));
+    if(rect){w=num(rect[1])*mul;h=num(rect[2])*mul;part=part.replace(rect[0],' ')}
+    const sz=part.match(new RegExp(NUMRE+'\\s*(?:-|\\s)?(?:in\\b|inch(?:es)?|"|″|cm|centimet\\w*)'));
+    if(sz){size=num(sz[1])*mul;part=part.replace(sz[0],' ')}
+    const ct=part.match(/(?:^|\s|x)(\d+)(?!\s*[-]?\s*point)\b/);
+    if(ct)count=+ct[1];else{for(const k in NUMW)if(new RegExp('\\b'+k+'\\b(?![\\s-]*point)').test(part)){count=NUMW[k];break}}
+    if(!count&&/x\s*(\d+)/.test(part))count=+part.match(/x\s*(\d+)/)[1];
+    for(const c in COLORS)if(new RegExp('\\b'+c+'\\b').test(part)){color=COLORS[c];break}
+    let key=null;
+    if(w&&h&&!/\b(star|moon|heart|hex|circle)/.test(part)){key='rect'}
+    else for(const k of ['star8','star6','star4','moon','heart','hex','pent','oct','circle','diamond','tri','square','eye','bat','sun','flower','drop','star5'])if(SHAPES[k].w.test(part)){key=k;break}
+    if(!key&&/strips?|rect|rectangles?|blocks?/.test(part)&&w)key='rect';
+    if(!key){unknown.push({text:part.replace(/\s+/g,' ').trim(),count:count||1,size:size||w||3,color,seam});continue}
+    if(key==='rect'){out.push({kind:'rect',name:'strip',w:w||size||2.5,h:h||size||2.5,count:count||1,given:!!count,color,seam});continue}
+    if(key==='square'&&w){out.push({kind:'rect',name:'square',w,h:w,count:count||1,given:!!count,color,seam});continue}
+    out.push({kind:key,name:SHAPES[key].n,size:size||w||3,count:count||1,given:!!count,color,seam});
+  }
+  return{out,unknown};
+}
+
+/* ---------- geometry ---------- */
+const area=p=>p.reduce((s,[x,y],i)=>{const[X,Y]=p[(i+1)%p.length];return s+x*Y-X*y},0)/2;
+function offset(p,d){if(!d)return p;const sg=area(p)>0?-1:1,n=p.length,o=[];
+  for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n];
+    const e1=[b[0]-a[0],b[1]-a[1]],e2=[c[0]-b[0],c[1]-b[1]],l1=Math.hypot(...e1)||1,l2=Math.hypot(...e2)||1;
+    const n1=[sg*e1[1]/l1,-sg*e1[0]/l1],n2=[sg*e2[1]/l2,-sg*e2[0]/l2];let bx=n1[0]+n2[0],by=n1[1]+n2[1];const bl=Math.hypot(bx,by);
+    if(bl<1e-6){o.push([b[0]+n1[0]*d,b[1]+n1[1]*d]);continue}bx/=bl;by/=bl;const k=d/Math.max(.35,bx*n1[0]+by*n1[1]);
+    if(k>2.2*d){o.push([b[0]+n1[0]*d,b[1]+n1[1]*d],[b[0]+n2[0]*d,b[1]+n2[1]*d])}else o.push([b[0]+bx*k,b[1]+by*k])}
+  return o}
+function itemPoly(it){ // finished-size polygon in inches with seam allowance
+  let p;if(it.kind==='rect')p=[[0,0],[it.w,0],[it.w,it.h],[0,it.h]];else{const u=it.pts||UNIT[it.kind];p=u.map(([x,y])=>[x*it.size,y*it.size])}
+  return it.seam?offset(p,.25):p}
+const rot=(p,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return p.map(([x,y])=>[x*c-y*s,x*s+y*c])};
+const bbox=p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return{x0,y0,x1,y1,w:x1-x0,h:y1-y0}};
+const toOrigin=p=>{const b=bbox(p);return p.map(([x,y])=>[x-b.x0,y-b.y0])};
+const pathD=(p,s=1,dx=0,dy=0)=>'M'+p.map(([x,y])=>((x+dx)*s).toFixed(2)+' '+((y+dy)*s).toFixed(2)).join('L')+'Z';
+const minFeature=it=>it.kind==='rect'?Math.min(it.w,it.h):it.size*(it.kind==='star4'?.55:it.kind==='moon'?.5:it.kind==='bat'?.6:1);
+
+/* ---------- packing on a grid ---------- */
+const RES=8; // cells per inch
+const rcv=document.createElement('canvas'),rctx=rcv.getContext('2d',{willReadFrequently:true});
+function raster(poly,pad){ // poly at origin (inches); returns cells (with pad dilation) w,h and list
+  const b=bbox(poly),W=Math.ceil((b.w+2*pad)*RES)+2,H=Math.ceil((b.h+2*pad)*RES)+2;rcv.width=W;rcv.height=H;
+  rctx.clearRect(0,0,W,H);rctx.fillStyle='#000';rctx.strokeStyle='#000';rctx.lineJoin='round';rctx.lineWidth=Math.max(1.5,2*pad*RES);
+  rctx.beginPath();poly.forEach(([x,y],i)=>{const X=(x-b.x0+pad)*RES+1,Y=(y-b.y0+pad)*RES+1;i?rctx.lineTo(X,Y):rctx.moveTo(X,Y)});rctx.closePath();rctx.fill();rctx.stroke();
+  const d=rctx.getImageData(0,0,W,H).data,cells=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40)cells.push(y*W+x);
+  return{W,H,cells}}
+function pack(blocked,GW,GH,items,gap,angles,fill){
+  const occ=blocked.slice(),placed=[],left=[];let sat;
+  const mkSat=()=>{sat=new Int32Array((GW+1)*(GH+1));for(let y=0;y<GH;y++){let r=0;for(let x=0;x<GW;x++){r+=occ[y*GW+x];sat[(y+1)*(GW+1)+x+1]=sat[y*(GW+1)+x+1]+r}}};mkSat();
+  const boxSum=(x,y,w,h)=>sat[(y+h)*(GW+1)+x+w]-sat[y*(GW+1)+x+w]-sat[(y+h)*(GW+1)+x]+sat[y*(GW+1)+x];
+  const cache=new Map();
+  const fps=it=>{if(cache.has(it))return cache.get(it);const base=itemPoly(it),v=(it.kind==='rect'?angles.filter(a=>a%90===0):angles).map(a=>{const p=toOrigin(rot(base,a)),f=raster(p,0),dl=raster(p,gap);return{a,p,f,dl,offc:Math.round(gap*RES)}});cache.set(it,v);return v};
+  const tryPlace=it=>{let best=null;
+    for(const v of fps(it)){const{W,H,cells}=v.f;
+      for(let y=0;y+H<=GH&&(!best||y<=best.y);y++)for(let x=0;x+W<=GW;x++){
+        if(best&&y===best.y&&x>=best.x)break;
+        const s=boxSum(x,y,W,H);let ok=s===0;
+        if(!ok&&s<W*H){ok=true;for(const c of cells){const cx=c%W,cy=(c/W)|0;if(occ[(y+cy)*GW+x+cx]){ok=false;break}}}
+        if(ok){best={x,y,v};break}}}
+    if(!best)return false;
+    const{x,y,v}=best,o=v.offc;for(const c of v.dl.cells){const cx=x+c%v.dl.W-o,cy=y+((c/v.dl.W)|0)-o;if(cx>=0&&cy>=0&&cx<GW&&cy<GH)occ[cy*GW+cx]=1}mkSat();
+    placed.push({it,poly:v.p.map(([px,py])=>[px+(x+1)/RES,py+(y+1)/RES])});return true};
+  const order=[];items.forEach(it=>{for(let i=0;i<(fill?400:it.count);i++)order.push(it)});
+  order.sort((a,b)=>Math.abs(area(itemPoly(b)))-Math.abs(area(itemPoly(a))));
+  for(const it of order){if(fill&&left.includes(it))continue;if(!tryPlace(it))left.push(it)}
+  return{placed,left}}
+
+/* ---------- SVG export ---------- */
+function svgFile(placed,title,stroke=false){
+  if(!placed.length)return null;const all=bbox(placed.flatMap(p=>p.poly)),pad=.02,W=all.w+2*pad,H=all.h+2*pad;
+  const paths=placed.map(p=>`<path d="${pathD(p.poly,PPI,-all.x0+pad,-all.y0+pad)}" fill="${stroke?'none':p.color||p.it?.color||'#8f7bff'}"${stroke?' stroke="#000" stroke-width="1"':''}/>`).join('\n');
+  return{text:`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W.toFixed(3)}in" height="${H.toFixed(3)}in" viewBox="0 0 ${(W*PPI).toFixed(2)} ${(H*PPI).toFixed(2)}">\n<title>${esc(title)}</title>\n${paths}\n</svg>`,x0:all.x0-pad,y0:all.y0-pad,w:W,h:H}}
+
+/* ---------- MAKE tab ---------- */
+let items=store.get('items',null),mats=[],matI=0;
+const colorOf=(it,i)=>it.color||DEFCOL[i%DEFCOL.length];
+function icon(it,c){const p=toOrigin(it.kind==='rect'?(it.w>it.h?[[0,0],[1,0],[1,it.h/it.w],[0,it.h/it.w]]:[[0,0],[it.w/it.h,0],[it.w/it.h,1],[0,1]]):(it.pts||UNIT[it.kind]));const b=bbox(p);return`<svg viewBox="-.1 -.1 1.2 1.2" aria-hidden="true"><path d="${pathD(p,1,(1-b.w)/2,(1-b.h)/2)}" fill="${c}"/></svg>`}
+function renderItems(){
+  $('#items').innerHTML=items.map((it,i)=>{const sz=it.kind==='rect'?fmt(it.w)+' × '+fmt(it.h):fmt(it.size);const tiny=matKind()==='fabric'&&minFeature(it)<.75;
+    return`<li>${icon(it,colorOf(it,i))}<div><b>${it.count} × ${esc(it.name)}</b><small>${sz}${it.seam?' + ¼″ seam':''}${tiny?' · small for the rotary blade':''}${it.kind==='rect'&&Math.max(it.w,it.h)>=8?' · quicker with a ruler and rotary cutter':''}</small></div><button class="x" data-del="${i}" aria-label="Remove ${esc(it.name)}">×</button></li>`}).join('')||'<li><div></div><div class="note">Nothing yet. Write what you want above.</div><div></div></li>';
+  store.set('items',items);layoutMats()}
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){items.splice(+b.dataset.del,1);renderItems()}});
+const matKind=()=>$('input[name=mat]:checked').value, matLen=()=>+$('input[name=matsz]:checked').value;
+function layoutMats(){
+  const L=matLen(),GW=Math.round(12*RES),GH=Math.round(L*RES),m=Math.round(.25*RES),gap=matKind()==='fabric'?.75:.25,angles=$('#optTurn').checked?[0,90,45,135]:[0];
+  const blocked=new Uint8Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(x<m||y<m||x>=GW-m||y>=GH-m)blocked[y*GW+x]=1;
+  mats=[];const groups=new Map();items.forEach((it,i)=>{const c=colorOf(it,i);if(!groups.has(c))groups.set(c,[]);groups.get(c).push({...it,color:c})});
+  for(const[c,list]of groups){let rest=list.map(it=>({...it})),guard=0;
+    while(rest.length&&guard++<12){const r=pack(blocked,GW,GH,rest,gap,angles,false);if(!r.placed.length){mats.push({color:c,placed:[],tooBig:rest});break}
+      mats.push({color:c,placed:r.placed.map(p=>({...p,color:c}))});const cnt=new Map();r.left.forEach(it=>cnt.set(it,(cnt.get(it)||0)+1));rest=[...cnt].map(([it,n])=>({...it,count:n}))}}
+  mats.sort((a,b)=>!!a.tooBig-!!b.tooBig);matI=Math.min(matI,Math.max(0,mats.length-1));drawMat()}
+function matGrid(L,s){let g='';for(let i=0;i<=12;i++)g+=`<line x1="${i*s}" y1="0" x2="${i*s}" y2="${L*s}" stroke="#ffffff${i%6?'14':'30'}"/>`;for(let j=0;j<=L;j++)g+=`<line x1="0" y1="${j*s}" x2="${12*s}" y2="${j*s}" stroke="#ffffff${j%6?'14':'30'}"/>`;
+  for(let i=1;i<12;i++)g+=`<text x="${i*s}" y="${-4}" font-size="9" fill="#b4b1d8" text-anchor="middle">${i}</text>`;for(let j=1;j<L;j++)g+=`<text x="-5" y="${j*s+3}" font-size="9" fill="#b4b1d8" text-anchor="end">${j}</text>`;return g}
+function drawMat(){
+  const L=matLen(),s=30,svg=$('#matSvg');svg.setAttribute('viewBox',`-18 -16 ${12*s+24} ${L*s+22}`);
+  const mt=mats[matI];let body=`<rect x="0" y="0" width="${12*s}" height="${L*s}" rx="6" fill="#1b1747"/><rect x="${.25*s}" y="${.25*s}" width="${11.5*s}" height="${(L-.5)*s}" fill="none" stroke="#35c9df44" stroke-dasharray="4 4"/>`+matGrid(L,s);
+  if(mt)body+=mt.placed.map(p=>`<path d="${pathD(p.poly,s)}" fill="${p.color}" stroke="#0c0a1f" stroke-width="1"/>`).join('');
+  svg.innerHTML=body;
+  $('#matLbl').textContent=mats.length?`Mat ${matI+1} of ${mats.length}`:'Empty mat';$('#matPrev').disabled=matI<=0;$('#matNext').disabled=matI>=mats.length-1;
+  let info='';if(mt){const cn=mt.placed.length;info=`${cn} piece${cn===1?'':'s'} on this mat. `+(mats.length>1?'Each colour or overflow gets its own mat. ':'')}
+  const big=mats.find(m=>m.tooBig);if(big)info+=' Too big for this mat: '+big.tooBig.map(t=>t.name).join(', ')+(matLen()===12?'. Try the 12 × 24 mat.':'.');
+  $('#matInfo').textContent=info||'Add something to cut and it lands here.';$('#dlMat').disabled=!mt||!mt.placed.length;$('#dlAll').disabled=mats.length<2}
+$('#matPrev').onclick=()=>{matI--;drawMat()};$('#matNext').onclick=()=>{matI++;drawMat()};
+$$('input[name=mat],input[name=matsz],#optTurn').forEach(e=>e.addEventListener('change',()=>{store.set('opts',{mat:matKind(),sz:matLen(),turn:$('#optTurn').checked,seam:$('#optSeam').checked});renderItems()}));
+$('#optSeam').addEventListener('change',()=>store.set('opts',{mat:matKind(),sz:matLen(),turn:$('#optTurn').checked,seam:$('#optSeam').checked}));
+const matName=i=>`moon-mat-${i+1}.svg`;
+$('#dlMat').onclick=()=>{const mt=mats[matI];const f=svgFile(mt.placed,'Moon Mat '+(matI+1));if(f)saveFile(matName(matI),f.text)};
+$('#dlAll').onclick=async()=>{for(let i=0;i<mats.length;i++){const f=svgFile(mats[i].placed,'Moon Mat '+(i+1));if(f)await saveFile(matName(i),f.text)}};
+async function askAI(u){
+  if(!cap.ai)return null;
+  try{const r=await cap.ai.json(`You draw cut shapes for a fabric cutting machine. Draw the silhouette of: "${u.text}". Reply with JSON only: {"name": short name, "points": [[x,y],...]} — one simple closed outline (no holes, no crossing lines), 20 to 120 points, inside a 100 by 100 box, y grows downward. Keep it bold: no part thinner than 10 units, so it can be cut from fabric.`,{modelTier:'default'});
+    const pts=(r&&Array.isArray(r.points)?r.points:[]).filter(p=>Array.isArray(p)&&p.length===2&&isFinite(p[0])&&isFinite(p[1])).slice(0,300).map(p=>[+p[0],+p[1]]);
+    if(pts.length<3)return null;return{kind:'custom',name:String(r.name||u.text).slice(0,40),pts:norm(pts),size:u.size,count:u.count,color:u.color,seam:u.seam}}catch(e){return null}}
+async function doAsk(replace){
+  const{out,unknown}=parse($('#ask').value,$('#optSeam').checked);let msg='';
+  if(unknown.length){if(cap.ai){$('#askMsg').textContent='Drawing '+unknown.map(u=>'“'+u.text+'”').join(', ')+'…';for(const u of unknown){const c=await askAI(u);if(c)out.push(c);else msg+=`Couldn't draw “${u.text}”. `}}
+    else msg+=`I don't know “${unknown.map(u=>u.text).join('”, “')}” yet. Try: star, sparkle, moon, heart, hexagon, circle, diamond, triangle, square, petal, bat, sun, flower, teardrop, or a strip like 2.5 x 12. `}
+  items=replace?out:items.concat(out);
+  $('#askMsg').textContent=msg||(out.length?`Got ${out.map(o=>o.count+' '+o.name).join(', ')}.`:'');renderItems()}
+$('#askGo').onclick=()=>doAsk(true);$('#askAdd').onclick=()=>doAsk(false);
+$('#askF').addEventListener('submit',e=>{e.preventDefault();doAsk(true)});
+$('#ask').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();doAsk(true)}});
+let rec=null;
+$('#askMic').onclick=()=>{const b=$('#askMic');
+  if(cap.dict){if(dict.on){cap.dict.stop().catch(()=>{});return}dict.base='';$('#ask').value='';
+    cap.dict.start().catch(()=>toast('The microphone is off here'));return}
+  if(SR){if(rec){rec.stop();return}rec=new SR();rec.lang='en-US';rec.interimResults=true;b.classList.add('on');
+    rec.onresult=e=>{$('#ask').value=[...e.results].map(r=>r[0].transcript).join(' ')};rec.onend=()=>{b.classList.remove('on');rec=null;doAsk(true)};rec.onerror=()=>toast('Couldn’t hear that. Try typing.');rec.start()}};
+
+/* ---------- SCRAP tab ---------- */
+const scv=$('#scrapCv'),sx=scv.getContext('2d',{willReadFrequently:true});
+let simg=null,corners=null,rect=null,fabric=null,fitRes=null,drag=-1;
+const sLen=()=>+$('input[name=smat]:checked').value,RPI=40;
+function loadScrap(src){const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);simg=c;
+  if(!corners){const w=c.width,h=c.height,ix=w*.1,iy=h*.1;corners=[[ix,iy],[w-ix,iy],[w-ix,h-iy],[ix,h-iy]]}rect=fabric=fitRes=null;$('#scrapEmpty').classList.add('hide');scv.classList.remove('hide');$('#scrapGo').disabled=false;$('#scrapDl').disabled=true;drawScrap();
+  $('#scrapInfo').textContent='Drag the four dots onto the corners of the mat grid, then tap Fit them.'};im.src=src}
+$('#scrapFile').onchange=e=>{const f=e.target.files[0];if(!f)return;corners=null;loadScrap(URL.createObjectURL(f))};
+$('#scrapDemo').onclick=()=>{ // painted sample: mat in slight perspective with an irregular galaxy scrap
+  const c=document.createElement('canvas');c.width=900;c.height=1000;const g=c.getContext('2d');g.fillStyle='#6b6258';g.fillRect(0,0,900,1000);
+  const C=[[110,120],[800,150],[840,880],[70,850]];corners=C.map(p=>p.slice());
+  const H=homog([[0,0],[12,0],[12,12],[0,12]],C),P=(x,y)=>applyH(H,x,y);
+  g.fillStyle='#e7a6b9';g.beginPath();[[-.3,-.3],[12.3,-.3],[12.3,12.3],[-.3,12.3]].forEach(([x,y],i)=>{const[X,Y]=P(x,y);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.fill();
+  g.strokeStyle='#c98597';g.lineWidth=1;for(let i=0;i<=12;i++){let[a,b]=P(i,0),[c2,d]=P(i,12);g.beginPath();g.moveTo(a,b);g.lineTo(c2,d);g.stroke();[a,b]=P(0,i);[c2,d]=P(12,i);g.beginPath();g.moveTo(a,b);g.lineTo(c2,d);g.stroke()}
+  const blob=[[2,2.2],[6,1.4],[9.6,2.6],[10.4,6],[9.2,9.8],[5.5,10.6],[2.4,9.4],[1.4,5.6]];g.save();g.beginPath();blob.forEach(([x,y],i)=>{const[X,Y]=P(x,y);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.fillStyle='#1d1550';g.fill();g.clip();
+  for(let i=0;i<500;i++){const[X,Y]=P(Math.random()*12,Math.random()*12);g.fillStyle=i%9?'#ffffffaa':'#35c9df';g.fillRect(X,Y,2,2)}for(let i=0;i<9;i++){const[X,Y]=P(1+Math.random()*10,1+Math.random()*10);const gr=g.createRadialGradient(X,Y,0,X,Y,90);gr.addColorStop(0,'#6b4fd855');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.fillRect(X-90,Y-90,180,180)}g.restore();
+  loadScrap(c.toDataURL('image/jpeg',.9));$('#scrapInfo').textContent='Sample scrap loaded. The dots already sit on the corners: tap Fit them.'};
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
+function homog(src,dst){const A=[],b=[];src.forEach(([x,y],i)=>{const[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)});return solve(A,b).concat(1)}
+const applyH=(h,x,y)=>{const w=h[6]*x+h[7]*y+h[8];return[(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w]};
+function drawScrap(){
+  if(rect){scv.width=rect.width;scv.height=rect.height;sx.drawImage(rect,0,0);
+    if(fabric){const{GW,GH,mask}=fabric,k=RPI/RES;sx.fillStyle='#0c0a1fb0';for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(!mask[y*GW+x])sx.fillRect(x*k,y*k,k+.5,k+.5)}
+    if(fitRes){sx.lineWidth=2;for(const p of fitRes.placed){sx.beginPath();p.poly.forEach(([x,y],i)=>i?sx.lineTo(x*RPI,y*RPI):sx.moveTo(x*RPI,y*RPI));sx.closePath();sx.fillStyle='#35c9df66';sx.fill();sx.strokeStyle='#e9e6f2';sx.stroke()}}
+    return}
+  if(!simg)return;scv.width=simg.width;scv.height=simg.height;sx.drawImage(simg,0,0);
+  sx.strokeStyle='#35c9df';sx.lineWidth=Math.max(2,simg.width/300);sx.beginPath();corners.forEach(([x,y],i)=>i?sx.lineTo(x,y):sx.moveTo(x,y));sx.closePath();sx.stroke();
+  const r=Math.max(14,simg.width/45);corners.forEach(([x,y],i)=>{sx.beginPath();sx.arc(x,y,r,0,TAU);sx.fillStyle='#35c9dfcc';sx.fill();sx.fillStyle='#04202a';sx.font=`bold ${r}px Figtree,sans-serif`;sx.textAlign='center';sx.textBaseline='middle';sx.fillText(['↖','↗','↘','↙'][i],x,y)})}
+const evPt=e=>{const b=scv.getBoundingClientRect();return[(e.clientX-b.left)*scv.width/b.width,(e.clientY-b.top)*scv.height/b.height]};
+scv.addEventListener('pointerdown',e=>{if(rect||!corners)return;const[x,y]=evPt(e);let bi=-1,bd=1e9;corners.forEach(([cx,cy],i)=>{const d=Math.hypot(cx-x,cy-y);if(d<bd){bd=d;bi=i}});if(bd<scv.width/6){drag=bi;scv.setPointerCapture(e.pointerId)}});
+scv.addEventListener('pointermove',e=>{if(drag<0)return;corners[drag]=evPt(e);drawScrap()});
+scv.addEventListener('pointerup',()=>drag=-1);
+function rectify(){const L=sLen(),W=12*RPI,H=L*RPI,h=homog([[0,0],[W,0],[W,H],[0,H]],corners),out=document.createElement('canvas');out.width=W;out.height=H;
+  const sd=simg.getContext('2d').getImageData(0,0,simg.width,simg.height).data,od=out.getContext('2d').createImageData(W,H),sw=simg.width,sh=simg.height;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const[u,v]=applyH(h,x+.5,y+.5),ix=Math.min(sw-1,Math.max(0,u|0)),iy=Math.min(sh-1,Math.max(0,v|0)),s=(iy*sw+ix)*4,o=(y*W+x)*4;od.data[o]=sd[s];od.data[o+1]=sd[s+1];od.data[o+2]=sd[s+2];od.data[o+3]=255}
+  out.getContext('2d').putImageData(od,0,0);return out}
+function findFabric(){const W=rect.width,H=rect.height,d=rect.getContext('2d').getImageData(0,0,W,H).data,ycc=i=>{const r=d[i],g=d[i+1],b=d[i+2];return[.299*r+.587*g+.114*b,-.169*r-.331*g+.5*b,.5*r-.419*g-.081*b]};
+  const band=Math.round(.4*RPI),samp=[[],[],[]];for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3)if(x<band||y<band||x>=W-band||y>=H-band){const c=ycc((y*W+x)*4);samp.forEach((a,k)=>a.push(c[k]))}
+  const med=samp.map(a=>a.sort((p,q)=>p-q)[a.length>>1]),t=+$('#sens').value,k=RPI/RES,GW=W/k,GH=H/k;let m=new Uint8Array(GW*GH);
+  for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){let n=0;for(let yy=0;yy<k;yy++)for(let xx=0;xx<k;xx++){const c=ycc(((gy*k+yy)*W+gx*k+xx)*4);if(Math.hypot((c[0]-med[0])*.45,c[1]-med[1],c[2]-med[2])>t)n++}m[gy*GW+gx]=n>k*k*.5?1:0}
+  const morph=(a,erode)=>{const b=new Uint8Array(a.length);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let v=erode?1:0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy,q=X<0||Y<0||X>=GW||Y>=GH?0:a[Y*GW+X];if(erode)v&=q;else v|=q}b[y*GW+x]=v}return b};
+  m=morph(morph(m,true),false);
+  const lab=new Int32Array(GW*GH).fill(-1);let best=-1,bestN=0,id=0;for(let i=0;i<m.length;i++)if(m[i]&&lab[i]<0){let n=0;const st=[i];lab[i]=id;while(st.length){const j=st.pop();n++;const x=j%GW,y=(j/GW)|0;for(const[X,Y]of[[x+1,y],[x-1,y],[x,y+1],[x,y-1]])if(X>=0&&Y>=0&&X<GW&&Y<GH){const q=Y*GW+X;if(m[q]&&lab[q]<0){lab[q]=id;st.push(q)}}}if(n>bestN){bestN=n;best=id}id++}
+  const keep=new Uint8Array(GW*GH);for(let i=0;i<keep.length;i++)keep[i]=lab[i]===best?1:0;
+  const out=new Uint8Array(GW*GH),st=[];for(let x=0;x<GW;x++){st.push(x,(GH-1)*GW+x)}for(let y=0;y<GH;y++){st.push(y*GW,y*GW+GW-1)}st.forEach(i=>{if(!keep[i])out[i]=1});const q=st.filter(i=>out[i]);while(q.length){const j=q.pop(),x=j%GW,y=(j/GW)|0;for(const[X,Y]of[[x+1,y],[x-1,y],[x,y+1],[x,y-1]])if(X>=0&&Y>=0&&X<GW&&Y<GH){const p=Y*GW+X;if(!keep[p]&&!out[p]){out[p]=1;q.push(p)}}}
+  const mask=new Uint8Array(GW*GH);for(let i=0;i<mask.length;i++)mask[i]=out[i]?0:1;return{GW,GH,mask,area:mask.reduce((a,b)=>a+b,0)/RES/RES}}
+$('#scrapGo').onclick=()=>{if(!simg)return;$('#scrapInfo').textContent='Fitting…';setTimeout(()=>{
+  rect=rectify();fabric=findFabric();const{GW,GH,mask}=fabric,e=Math.round(+$('#edge').value*RES);
+  if(fabric.area<1){$('#scrapInfo').textContent='I couldn’t find fabric. Move the dots to the mat corners or slide “Fabric vs mat” left.';rect=null;drawScrap();return}
+  const blocked=new Uint8Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let b=0;for(let dy=-e;dy<=e&&!b;dy++)for(let dx=-e;dx<=e;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=GW||Y>=GH||!mask[Y*GW+X]){b=1;break}}blocked[y*GW+x]=b}
+  const{out,unknown}=parse($('#scrapAsk').value,false),fill=out.every(o=>!o.given);
+  if(!out.length){$('#scrapInfo').textContent='Say a shape and size, like “stars 2.5 inch”.';drawScrap();return}
+  const gap=.3;fitRes=pack(blocked,GW,GH,out,gap,[0,30,60,90,120,150,45,135],fill);
+  const n=fitRes.placed.length;$('#scrapInfo').textContent=`Found about ${fabric.area.toFixed(0)} sq in of fabric. ${n} ${out.map(o=>o.name).join(' / ')}${n===1?'':'s'} fit${fill?'':(fitRes.left.length?`; ${fitRes.left.length} didn’t`:'')}. Dim areas are mat, not fabric.`+(unknown.length?' Skipped: '+unknown.map(u=>u.text).join(', '):'');
+  $('#scrapDl').disabled=!n;$('#scrapRe').classList.remove('hide');const f=svgFile(fitRes.placed.map(p=>({...p,color:'#35c9df'})),'Scrap fit');
+  $('#scrapAlign').innerHTML=f?`In Design Space, select everything, tap <b>Attach</b>, then on the mat preview drag the design so its top-left corner sits <b>${fmt(f.x0)} from the left</b> and <b>${fmt(f.y0)} down</b>. The design is ${fmt(f.w)} × ${fmt(f.h)}. Keep the scrap exactly where it was in the photo.`:'';
+  drawScrap()},30)};
+$('#scrapRe').onclick=()=>{rect=fabric=fitRes=null;$('#scrapRe').classList.add('hide');drawScrap()};
+$('#scrapDl').onclick=()=>{const f=svgFile(fitRes.placed.map(p=>({...p,color:'#35c9df'})),'Scrap fit');if(f)saveFile('scrap-fit.svg',f.text)};
+$('#sens').addEventListener('change',()=>{if(rect)$('#scrapGo').click()});
+$$('input[name=smat]').forEach(r=>r.addEventListener('change',()=>{rect=fabric=fitRes=null;drawScrap()}));
+
+/* ---------- SONG tab ---------- */
+const SCALE=[62,65,67,69,72,74,77,79],NN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],nname=m=>NN[((Math.round(m)%12)+12)%12];
+let melody=store.get('melody',[62,69,67,65,74,72,69,77]),actx=null;
+const ac=()=>actx||(actx=new (window.AudioContext||window.webkitAudioContext)());
+function tone(m,t0=0,dur=.35){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(.25,a.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+dur);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+.05)}catch(e){}}
+$('#keys').innerHTML=SCALE.map((m,i)=>`<button type="button" data-m="${m}" aria-label="Note ${nname(m)}"><span>${nname(m)}</span><span style="opacity:.6">${'·'.repeat(1+(i>>2))}</span></button>`).join('');
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=+b.dataset.m;tone(m);if(melody.length>=16)melody.shift();melody.push(m);drawSong()});
+$('#clrBtn').onclick=()=>{melody=[];drawSong()};
+$('#playBtn').onclick=()=>melody.forEach((m,i)=>tone(m,i*.28));
+let songPoly=null;
+function songShape(){
+  const n=+$('#sym').value,style=$('input[name=sstyle]:checked').value,mel=melody.length?melody:[67],lo=Math.min(...mel),hi=Math.max(...mel),S=TAU/n;
+  const K=Math.min(4,mel.length),vals=Array.from({length:K},(_,i)=>{const a=Math.floor(i*mel.length/K),b=Math.max(a+1,Math.floor((i+1)*mel.length/K)),c=mel.slice(a,b);return c.reduce((p,q)=>p+q,0)/c.length});
+  const half=[[0,.42],...vals.map((m,i)=>[(i+1)/K*S/2,.58+.42*(hi>lo?(m-lo)/(hi-lo):.7)])];
+  const sector=[...half,...half.slice(0,-1).reverse().map(([a,r])=>[S-a,r])];
+  let ctrl=[];for(let k=0;k<n;k++)sector.forEach(([a,r],i)=>{if(i===sector.length-1)return;ctrl.push([a+k*S-Math.PI/2,r])});
+  let pts=ctrl.map(([a,r])=>[r*Math.cos(a),r*Math.sin(a)]);
+  if(style!=='star'){const N=pts.length,sm=[];for(let i=0;i<N;i++){const p0=pts[(i-1+N)%N],p1=pts[i],p2=pts[(i+1)%N],p3=pts[(i+2)%N];for(let t=0;t<1;t+=1/6){const t2=t*t,t3=t2*t;sm.push([0,1].map(j=>.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}pts=sm}
+  return pts}
+function drawSong(){store.set('melody',melody);
+  $('#melody').innerHTML=melody.map(m=>`<span>${nname(m)}</span>`).join('')||'<span>No notes yet</span>';
+  const pts=songShape();songPoly=norm(pts);const sz=+$('#songSize').value||5;
+  const ring=melody.map((m,i)=>{const a=i/Math.max(1,melody.length)*TAU-Math.PI/2;return`<text x="${(104*Math.cos(a)).toFixed(1)}" y="${(104*Math.sin(a)+3).toFixed(1)}" font-size="8" fill="#b4b1d8" text-anchor="middle">${nname(m)}</text>`}).join('');
+  $('#songSvg').innerHTML=`<defs><radialGradient id="sg"><stop offset="0" stop-color="#8f7bff"/><stop offset="1" stop-color="#2f56d6"/></radialGradient></defs><circle r="96" fill="#1b1747"/><path d="${pathD(pts,92)}" fill="url(#sg)" stroke="#e9e6f2" stroke-width="1.2"/>${ring}`;
+  $('#songInfo').textContent=`${melody.length} note${melody.length===1?'':'s'}, ${$('#sym').value}-fold, ${fmt(sz)} across. Your tune shapes every petal: same tune, same shape, every time.`}
+['sym','songSize'].forEach(id=>$('#'+id).addEventListener('input',drawSong));$$('input[name=sstyle]').forEach(r=>r.addEventListener('change',drawSong));
+const songItem=()=>({kind:'custom',name:'song star ('+melody.map(nname).join(' ')+')',pts:songPoly,size:+$('#songSize').value||5,count:1,color:'#8f7bff',seam:false});
+$('#songDl').onclick=()=>{const it=songItem(),f=svgFile([{it,poly:itemPoly(it),color:'#8f7bff'}],'Song star');saveFile('song-star.svg',f.text)};
+$('#songAdd').onclick=()=>{items.push(songItem());renderItems();toast('Added to your mat');location.hash='make'};
+if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!inClaude)$('#singBtn').classList.remove('hide');
+$('#singBtn').onclick=async()=>{let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('#singMsg').textContent='The microphone is off. Tap the notes instead.';return}
+  const a=ac(),src=a.createMediaStreamSource(st),an=a.createAnalyser();an.fftSize=2048;src.connect(an);const buf=new Float32Array(2048),seq=[];const t0=performance.now();$('#singMsg').textContent='Listening… hum or sing.';
+  const step=()=>{an.getFloatTimeDomainData(buf);let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);
+    if(rms>.015){let best=0,bl=0;for(let l=40;l<1000;l++){let c=0;for(let i=0;i<1024;i++)c+=buf[i]*buf[i+l];if(c>best){best=c;bl=l}}if(bl){const f=a.sampleRate/bl,m=69+12*Math.log2(f/440);if(m>40&&m<90)seq.push(Math.round(m))}}else seq.push(null);
+    if(performance.now()-t0<6000)requestAnimationFrame(step);else{st.getTracks().forEach(t=>t.stop());const notes=[];let run=[],last=null;
+      for(const m of seq.concat(null)){if(m!==null&&(last===null||Math.abs(m-last)<=1)){run.push(m);last=m}else{if(run.length>=6)notes.push(run.sort((p,q)=>p-q)[run.length>>1]);run=m===null?[]:[m];last=m}}
+      melody=notes.slice(-16);$('#singMsg').textContent=melody.length?`Heard ${melody.length} notes.`:'I didn’t catch any notes. Try humming louder, or tap them.';drawSong()}};step()};
+
+/* ---------- TILES tab ---------- */
+const PALS={spiral:['#1b1747','#cfd3e6','#2f56d6','#35c9df','#8f7bff','#3fae6a','#e2b84a','#cfd3e6'],nebula:['#0f0d2b','#1b1747','#2f2a7a','#4b3aa8','#8f7bff','#35c9df','#9ee8f0','#e9e6f2']};
+let tilePieces=[];
+function tileBlock(){
+  const n=+$('input[name=tsh]:checked').value,f=+$('#tTwist').value/100,K=+$('#tRings').value,size=+$('#tSize').value||10,pal=PALS[$('input[name=tpal]:checked').value];
+  let P=n===4?[[0,0],[size,0],[size,size],[0,size]]:n===6?reg(6,0).map(([x,y])=>[x*size/2,y*size/2]):n===3?reg(3,-Math.PI/2).map(([x,y])=>[x*size/Math.sqrt(3),y*size/Math.sqrt(3)]):reg(5).map(([x,y])=>[x*size/2,y*size/2]);
+  const rings=[],tmpl=[];
+  for(let k=0;k<K;k++){const Q=P.map((p,i)=>{const q=P[(i+1)%n];return[p[0]+f*(q[0]-p[0]),p[1]+f*(q[1]-p[1])]});
+    const tris=P.map((p,i)=>[p,Q[i],Q[(i-1+n)%n]]);rings.push({tris,color:pal[k%pal.length]});
+    const t=tris[0],alt=Math.abs(area(t))*2/Math.hypot(t[1][0]-t[2][0],t[1][1]-t[2][1]);tmpl.push({poly:t,color:pal[k%pal.length],count:n,name:'ring '+(k+1)+' triangle',alt});P=Q}
+  const ins=Math.abs(area(P))*2/(P.reduce((s,p,i)=>s+Math.hypot(P[(i+1)%n][0]-p[0],P[(i+1)%n][1]-p[1]),0));
+  tmpl.push({poly:P,color:pal[K%pal.length],count:1,name:'centre '+(n===4?'square':n===6?'hexagon':n===3?'triangle':'pentagon'),alt:ins*2});
+  return{n,rings,center:P,centerColor:pal[K%pal.length],tmpl,size}}
+function drawTiles(){
+  const B=tileBlock(),flip=$('#tFlip').checked,blocks=Math.max(1,+$('#tCount').value|0),svg=$('#tSvg');let g='',vb;
+  const blockSvg=(tf,mir)=>{let s=`<g transform="${tf}${mir?' scale(-1,1)':''}">`;B.rings.forEach(r=>r.tris.forEach(t=>s+=`<path d="${pathD(t)}" fill="${r.color}" stroke="#0c0a1f" stroke-width="${B.size/160}"/>`));return s+`<path d="${pathD(B.center)}" fill="${B.centerColor}" stroke="#0c0a1f" stroke-width="${B.size/160}"/></g>`};
+  const s=B.size;
+  if(B.n===4){const c=4;for(let j=0;j<c;j++)for(let i=0;i<c;i++){const m=flip&&(i+j)%2;g+=blockSvg(`translate(${i*s+(m?s:0)},${j*s})`,m)}vb=`0 0 ${c*s} ${c*s}`}
+  else if(B.n===6){const w=s,h=s*Math.sqrt(3)/2;for(let j=0;j<5;j++)for(let i=0;i<4;i++){const cx=i*w*.75,cy=j*h+(i%2?h/2:0),m=flip&&i%2;g+=blockSvg(`translate(${cx},${cy})`,m)}vb=`${-w/2} ${-h/2} ${w*.75*3+w} ${h*4.6}`}
+  else if(B.n===3){const h=s*Math.sqrt(3)/2,r=s/Math.sqrt(3);for(let j=0;j<4;j++)for(let i=0;i<7;i++){const up=(i+j)%2===0,cx=i*s/2,cy=j*h+(up?r:h-r);g+=`<g transform="translate(${cx},${cy}) ${up?'':'rotate(180)'}">${blockSvg('',flip&&(j%2))}</g>`}vb=`${-s/2} 0 ${s*4} ${h*4}`}
+  else{g=blockSvg('',false);vb=`${-s/2*1.05} ${-s/2*1.05} ${s*1.05} ${s*1.05}`}
+  svg.setAttribute('viewBox',vb);svg.innerHTML=`<rect x="-1000" y="-1000" width="3000" height="3000" fill="#0c0a1f"/>`+g;
+  const nb=B.n===5?1:blocks;tilePieces=B.tmpl.map(t=>({...t,total:t.count*nb}));
+  $('#tCut').innerHTML='<tr><th>Piece</th><th></th><th class="n">Per block</th><th class="n">Total</th></tr>'+tilePieces.map(t=>{const p=toOrigin(t.poly),bb=bbox(p);return`<tr><td>${esc(t.name)}<br><small class="note">${fmt(bb.w)} × ${fmt(bb.h)} finished</small></td><td><svg width="28" height="28" viewBox="-.05 -.05 1.1 1.1"><path d="${pathD(norm(p))}" fill="${t.color}" stroke="#ffffff40" stroke-width=".04"/></svg></td><td class="n">${t.count}</td><td class="n">${t.total}</td></tr>`}).join('');
+  const small=tilePieces.filter(t=>t.alt<.75);
+  $('#tWarn').textContent=small.length?`${small.map(t=>t.name).join(', ')} ${small.length>1?'are':'is'} under ¾″ across: fewer rings, more twist, or a bigger block makes ${small.length>1?'them':'it'} cuttable.`:'';
+  $('#tInfo').textContent=B.n===5?'Pentagons don’t tile flat, so this one is a single medallion: try it as a quilt centre or a bag front.':`${blocks} blocks of ${fmt(s)} finished. Templates include ¼″ seam allowance.`;
+  store.set('tiles',{n:B.n,tw:$('#tTwist').value,r:$('#tRings').value,s:$('#tSize').value,c:$('#tCount').value,f:flip})}
+['tTwist','tRings','tSize','tCount','tFlip'].forEach(id=>$('#'+id).addEventListener('input',drawTiles));$$('input[name=tsh],input[name=tpal]').forEach(r=>r.addEventListener('change',drawTiles));
+const tileItems=()=>tilePieces.map(t=>{const p=toOrigin(t.poly),bb=bbox(p);return{kind:'custom',name:t.name,pts:norm(p),size:Math.max(bb.w,bb.h),count:t.total,color:t.color,seam:true}});
+$('#tDl').onclick=()=>{let x=0;const placed=tileItems().map(it=>{const p=toOrigin(itemPoly(it)),b=bbox(p),r={it,poly:p.map(([a,c])=>[a+x,c]),color:it.color};x+=b.w+.5;return r});const f=svgFile(placed,'Twist tile templates');if(f)saveFile('twist-tile-templates.svg',f.text)};
+$('#tAdd').onclick=()=>{items=items.concat(tileItems());renderItems();toast('All pieces sent to your mat');location.hash='make'};
+
+/* ---------- CATCH game ---------- */
+const gcv=$('#gameCv'),gx=gcv.getContext('2d');let game=null,caught=store.get('caught',[]);
+const G=50; // px per inch on the 600px board
+function drawStar(x,y,r,n,ir,a,fill){gx.beginPath();for(let i=0;i<n*2;i++){const rr=i%2?r*ir:r,t=a-Math.PI/2+i*Math.PI/n;gx.lineTo(x+rr*Math.cos(t),y+rr*Math.sin(t))}gx.closePath();gx.fillStyle=fill;gx.fill()}
+const KINDS=[{k:'star5',n:5,ir:.45},{k:'star4',n:4,ir:.36},{k:'star6',n:6,ir:.58}];
+function gameFrame(t){
+  gx.fillStyle='#0c0a1f';gx.fillRect(0,0,600,600);gx.strokeStyle='#ffffff10';for(let i=1;i<12;i++){gx.beginPath();gx.moveTo(i*G,0);gx.lineTo(i*G,600);gx.moveTo(0,i*G);gx.lineTo(600,i*G);gx.stroke()}
+  if(caught.length>1){gx.strokeStyle='#8f7bff99';gx.lineWidth=2;gx.setLineDash([6,6]);gx.beginPath();caught.forEach((c,i)=>i?gx.lineTo(c.x*G,c.y*G):gx.moveTo(c.x*G,c.y*G));gx.stroke();gx.setLineDash([])}
+  caught.forEach(c=>{const K=KINDS[c.t];drawStar(c.x*G,c.y*G,c.s/2*G,K.n,K.ir,c.a,'#e2b84a')});
+  if(game){const now=t||performance.now(),el=(now-game.t0)/1000,left=Math.max(0,30-el);
+    if(now-game.last>650&&left>0){game.last=now;game.fall.push({x:1+Math.random()*10,y:-.5,v:.9+Math.random()*1.1,ph:Math.random()*TAU,t:Math.floor(Math.random()*3),a:Math.random()})}
+    const dt=Math.min(.05,(now-(game.prev||now))/1000);game.prev=now;
+    game.fall=game.fall.filter(f=>{f.y+=f.v*dt;f.ph+=dt*3.2;const s=1.5+.75*Math.sin(f.ph),K=KINDS[f.t],glow=.5+.5*Math.sin(f.ph);gx.shadowColor='#35c9df';gx.shadowBlur=18*glow;drawStar(f.x*G,f.y*G,s/2*G,K.n,K.ir,f.a,`rgba(233,230,242,${.55+.45*glow})`);gx.shadowBlur=0;f.size=s;return f.y<12.6});
+    gx.fillStyle='#e9e6f2';gx.font='600 22px Figtree,sans-serif';gx.textAlign='right';gx.fillText(Math.ceil(left)+' s',585,32);
+    if(left<=0){game=null;endGame()}else requestAnimationFrame(gameFrame)}
+  else if(!caught.length){gx.fillStyle='#b4b1d8';gx.font='600 22px Figtree,sans-serif';gx.textAlign='center';gx.fillText('Tap “Start the night”',300,300)}}
+function endGame(){store.set('caught',caught);$('#gMsg').textContent=caught.length?`The night is over. ${caught.length} stars landed. Save them, or play again to start fresh.`:'No stars this time. Try again!';$('#gDl').disabled=$('#gDlLines').disabled=!caught.length;$('#gStart').disabled=false;gameFrame()}
+gcv.addEventListener('pointerdown',e=>{if(!game)return;const b=gcv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*12,y=(e.clientY-b.top)/b.height*12;let hit=null,hd=1e9;
+  game.fall.forEach(f=>{const d=Math.hypot(f.x-x,f.y-y);if(d<f.size*.75&&d<hd){hd=d;hit=f}});if(!hit)return;game.fall.splice(game.fall.indexOf(hit),1);
+  let s=Math.round(hit.size*4)/4;const cx=Math.min(11.5-s/2,Math.max(.5+s/2,hit.x)),cy=Math.min(11.5-s/2,Math.max(.5+s/2,hit.y));
+  for(const c of caught){const room=Math.hypot(c.x-cx,c.y-cy)-c.s/2-.75;s=Math.min(s,room*2)}
+  if(s<.75){toast('Too close to another star');return}
+  caught.push({x:cx,y:cy,s,t:hit.t,a:hit.a});tone(SCALE[caught.length%8]);$('#gScore').innerHTML=`${caught.length} <small>stars caught</small>`});
+$('#gStart').onclick=()=>{caught=[];game={t0:performance.now(),last:0,fall:[]};$('#gStart').disabled=true;$('#gDl').disabled=$('#gDlLines').disabled=true;$('#gScore').innerHTML='0 <small>stars caught</small>';$('#gMsg').textContent='Catch them at their brightest.';requestAnimationFrame(gameFrame)};
+const caughtPlaced=()=>caught.map(c=>{const K=KINDS[c.t];const p=star(K.n,K.ir).map(([x,y])=>{const a=c.a,X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);return[c.x+X*c.s/2,c.y+Y*c.s/2]});return{poly:p,color:'#e2b84a'}});
+$('#gDl').onclick=()=>{const f=svgFile(caughtPlaced(),'Star catch');if(f)saveFile('star-catch.svg',f.text)};
+$('#gDlLines').onclick=()=>{if(caught.length<2)return;const d='M'+caught.map(c=>(c.x*PPI).toFixed(1)+' '+(c.y*PPI).toFixed(1)).join('L');saveFile('star-catch-stitch-lines.svg',`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="12in" height="12in" viewBox="0 0 ${12*PPI} ${12*PPI}"><path d="${d}" fill="none" stroke="#000" stroke-width="1"/></svg>`)};
+if(caught.length){$('#gScore').innerHTML=`${caught.length} <small>stars caught</small>`;$('#gDl').disabled=$('#gDlLines').disabled=false}
+
+/* ---------- KIMONO ---------- */
+function kimono(){
+  const robe=$('input[name=kst]:checked').value==='robe',hip=+$('#kHip').value||40,yuki=+$('#kYuki').value||27,L=+$('#kLen').value||32,D=+$('#kSleeve').value||14,FW=+$('#kFw').value,s=.5,hem=1.5;
+  const wb=Math.round((hip/4+2)*4)/4,ws=Math.max(8,yuki-wb),cw=robe?2.25:3,P=[];
+  P.push({n:'Body panel',q:2,w:wb+2*s,l:2*L+2*hem,c:'#2f56d6'});
+  P.push({n:'Sleeve',q:2,w:ws+2*s,l:2*D+2*s,c:'#8f7bff'});
+  if(robe)P.push({n:'Front overlap (okumi)',q:2,w:6+2*s,l:L-6+hem+s,c:'#35c9df'});
+  P.push({n:'Collar',q:1,w:2*cw+2*s,l:Math.round(7+2*(robe?L*.6:L)+2*s),c:'#3fae6a'});
+  if(!robe)P.push({n:'Ties',q:2,w:2.5,l:12,c:'#e2b84a'});
+  if($('#kSash').checked)P.push({n:'Sash belt',q:1,w:2*3+2*s,l:Math.round(hip+48),c:'#e2b84a'});
+  $('#kOkumiStep').classList.toggle('hide',!robe);
+  const cell=.5,cols=Math.round(FW/cell),hts=new Float64Array(cols),place=[];let warn='';
+  const list=P.flatMap(p=>Array.from({length:p.q},()=>p)).sort((a,b)=>b.l-a.l);
+  for(const p of list){let pw=p.w,pl=p.l;if(pw>FW){warn+=`${p.n} is wider than the fabric; it needs a join. `;pw=FW}let wc=Math.ceil(pw/cell),bx=0,bt=1e9;
+    for(let x=0;x+wc<=cols;x++){let t=0;for(let i=x;i<x+wc;i++)t=Math.max(t,hts[i]);if(t<bt-1e-9){bt=t;bx=x}}
+    for(let i=bx;i<bx+wc;i++)hts[i]=bt+pl;place.push({p,x:bx*cell,y:bt,w:pw,l:pl})}
+  const total=Math.max(...hts),yd=Math.ceil((total/36+.25)*8)/8;
+  $('#kYd').innerHTML=`${fmt(yd).replace('″','')} yd <small>of ${FW}″ fabric (includes ¼ yd for shrinkage)</small>`;
+  $('#kTbl').innerHTML='<tr><th>Piece</th><th class="n">Cut</th><th class="n">Width</th><th class="n">Length</th></tr>'+P.map(p=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${p.c};margin-right:6px"></span>${p.n}</td><td class="n">${p.q}</td><td class="n">${fmt(p.w)}</td><td class="n">${fmt(p.l)}</td></tr>`).join('');
+  const k=6,svg=$('#kSvg'),W=total*k+20,H=FW*k+30;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',Math.max(320,W*.8));svg.setAttribute('height',Math.max(120,H*.8));
+  svg.innerHTML=`<rect x="10" y="10" width="${total*k}" height="${FW*k}" fill="#1b1747" stroke="#373079"/>`+place.map(q=>`<rect x="${10+q.y*k+1}" y="${10+q.x*k+1}" width="${q.l*k-2}" height="${q.w*k-2}" rx="3" fill="${q.p.c}" opacity=".85"/><text x="${10+q.y*k+6}" y="${10+q.x*k+16}" font-size="11" fill="#04202a" font-weight="700">${q.p.n.split(' (')[0]}</text>`).join('')+`<text x="10" y="${H-4}" font-size="11" fill="#b4b1d8">← ${fmt(total)} along the selvage →</text>`;
+  $('#kNote').textContent=(warn||'')+'Fold lines sit at the middle of each body panel (shoulder) and each sleeve. Lay pieces with the long side along the selvage.';
+  store.set('kimono',{hip,yuki,L,D,FW,robe})}
+['kHip','kYuki','kLen','kSleeve','kFw','kSash'].forEach(id=>$('#'+id).addEventListener('input',kimono));
+$$('input[name=kst]').forEach(r=>r.addEventListener('change',()=>{$('#kLen').value=r.value==='robe'?56:32;kimono()}));
+
+/* ---------- HELP ---------- */
+const HELP={
+ common:['Iron the fabric flat first. A light spray starch makes cotton stiffer and cleaner to cut.','Trim the fabric so it sits fully inside the sticky part of the mat, nothing hanging past it.','Lay it right side down and press it on hard with a brayer or rolling pin.','If the mat has lost its stick, lint-roll the threads off. A tired mat is the most common cause of fabric lifting.','Keep shapes at least ¾″ across and ¾″ apart (Moon Mat does this when “Fabric” is chosen).'],
+ maker:['Use the pink FabricGrip mat and the rotary blade (the round one).','Choose a cotton or fabric material setting so the rotary blade is picked.'],
+ explore:['Fuse an iron-on stabilizer or fusible web to the back first (bonded fabric), then cut it like a stiff material.','Use the Bonded-Fabric blade or the Fine-Point blade with a bonded-fabric setting.'],
+ joy:['Bond the fabric to an iron-on stabilizer first and cut it as a stiff material.','Keep pieces within the Joy mat width.'],
+ unsure:['The model name is printed on the machine, near the top or under the lid. Pick it above for the exact checklist.']};
+function drawHelp(){const m=$('#mach').value;$('#helpList').innerHTML=[...HELP[m],...HELP.common].map(t=>`<li>${t}</li>`).join('');store.set('mach',m)}
+$('#mach').addEventListener('change',drawHelp);
+
+/* ---------- tabs and restore ---------- */
+function route(){const id=(location.hash||'#make').slice(1),ok=$$('section').some(s=>s.id===id)?id:'make';$$('section').forEach(s=>s.classList.toggle('on',s.id===ok));$$('#tabs a').forEach(a=>a.getAttribute('href')==='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(ok==='catch')gameFrame();if(ok==='make')drawMat()}
+window.addEventListener('hashchange',route);
+const o=store.get('opts',null);if(o){$(`input[name=mat][value=${o.mat}]`).checked=true;$(`input[name=matsz][value="${o.sz}"]`).checked=true;$('#optTurn').checked=o.turn;$('#optSeam').checked=o.seam}
+const tl=store.get('tiles',null);if(tl){$(`input[name=tsh][value="${tl.n}"]`).checked=true;$('#tTwist').value=tl.tw;$('#tRings').value=tl.r;$('#tSize').value=tl.s;$('#tCount').value=tl.c;$('#tFlip').checked=tl.f}
+const km=store.get('kimono',null);if(km){$('#kHip').value=km.hip;$('#kYuki').value=km.yuki;$('#kLen').value=km.L;$('#kSleeve').value=km.D;$('#kFw').value=km.FW;$(`input[name=kst][value=${km.robe?'robe':'haori'}]`).checked=true}
+$('#mach').value=store.get('mach','maker');
+if(!items){items=parse($('#ask').value,false).out}
+renderItems();drawSong();drawTiles();kimono();drawHelp();route();gameFrame();
+if('serviceWorker' in navigator&&!inClaude&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
